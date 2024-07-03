@@ -38,20 +38,19 @@ combo_t key_combos[COMBO_COUNT] =
    COMBO(ks_combo, KC_PIPE),
   };
 
-// TODO add RESET
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] =
   {
    [L_INT] = LAYOUT_ortho_4x12_2x2u(
                     KC_GRV,           KC_QUOT,  KC_COMM,  KC_DOT,  KC_P,  KC_Y,  KC_F,  KC_G,  KC_C,  KC_R,  KC_L,  KC_LEAD,
                     LGUI_T(KC_TAB),   KC_A,     KC_O,     KC_E,    KC_U,  KC_I,  KC_D,  KC_H,  KC_T,  KC_N,  KC_S,  KC_MINS,
                     KC_LSPO,          KC_SCLN,  KC_Q,     KC_J,    KC_K,  KC_X,  KC_B,  KC_M,  KC_W,  KC_V,  KC_Z,  KC_RSPC,
-                    KC_NO,  KC_NO, MO(L_FNS),  MO(L_NUM), LT(L_CTL, KC_SPC), LT(L_ALT, KC_SPC), MO(L_NUM), MO(L_FNS), KC_NO,  KC_NO
+                    KC_NO, KC_NO, MO(L_FNS),  MO(L_NUM), LT(L_CTL, KC_SPC), LT(L_ALT, KC_SPC), MO(L_NUM), MO(L_FNS), KC_NO, KC_NO
                     ),
    [L_CTL] = LAYOUT_ortho_4x12_2x2u(
                     C(KC_GRV),  C(KC_QUOT),  C(KC_COMM),  C(KC_DOT),  KC_NO,    C(KC_Y),  C(KC_F),  KC_RIGHT,  C(KC_C),  C(KC_R),  C(KC_L),  C(KC_DEL),
                     C(KC_TAB),  C(KC_A),     C(KC_O),     C(KC_E),    C(KC_U),  C(KC_I),  KC_DEL,   KC_BSPC,   KC_UP,    KC_DOWN,  C(KC_S),  C(KC_MINS),
                     KC_LSFT,    C(KC_SCLN),  C(KC_Q),     C(KC_J),    C(KC_K),  C(KC_X),  C(KC_B),  KC_LEFT,   C(KC_W),  C(KC_V),  C(KC_Z),  KC_RSFT,
-                    RESET,  KC_NO, KC_NO,  KC_NO,  KC_TRNS,  C(KC_SPC),  KC_NO,  KC_NO, KC_NO,  KC_NO
+                    RESET, KC_NO, KC_NO, KC_NO, KC_TRNS, C(KC_SPC), KC_NO, KC_NO, KC_NO, KC_NO
                     ),
    [L_ALT] = LAYOUT_ortho_4x12_2x2u(
                     KC_ESC,      A(KC_QUOT),  A(KC_COMM),  A(KC_DOT),  A(KC_P),  A(KC_Y),  A(KC_F),  A(KC_G),  A(KC_C),  A(KC_R),  A(KC_L),  KC_NO,
@@ -96,9 +95,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return false;
   }
 
-  // TODO unregister too?
   if ((is_ctrl || is_meta) && record->event.pressed) {
-    // disable shift handed rules
+    // disable shift handed rules during modifiers
     return true;
   }
 
@@ -115,14 +113,18 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
   // TODO disable bad keypresses (parens, etc)
   // TODO add qwerty/compat mode
-  // TODO combo on cntl -- combo_enable()
+  // TODO combo on ctrl
   // FIX quickly typing `touch` activates combo
 
   return true;
 }
 
+// TODO tapping term for space cadet should be faster than normal
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
   switch (keycode) {
+  case LT(L_CTL, KC_SPC):
+  case LT(L_ALT, KC_SPC):
+    return 500;
   default:
     return TAPPING_TERM;
   }
@@ -138,6 +140,11 @@ void matrix_scan_user(void) {
     SEQ_ONE_KEY(KC_D) {
       register_code(KC_RCTL);
       tap_code(KC_DEL);
+      unregister_code(KC_RCTL);
+    }
+    SEQ_ONE_KEY(KC_T) {
+      register_code(KC_RCTL);
+      tap_code(KC_T);
       unregister_code(KC_RCTL);
     }
     SEQ_ONE_KEY(KC_R) {
